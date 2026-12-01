@@ -36,6 +36,42 @@ class MasuCraftFixesMixinPluginTest {
                 MasuCraftFixesMixinPlugin.NETWORK_LISTENER_MIXIN.replace('.', '/') + ".java")));
     }
 
+    @Test
+    void pickarangGateNamesTheRegisteredPickarangMixin() throws IOException {
+        List<String> registeredMixins = registeredMixinClassNames(readMixinConfig());
+
+        assertTrue(registeredMixins.contains(MasuCraftFixesMixinPlugin.PICKARANG_MIXIN), registeredMixins.toString());
+        assertTrue(Files.isRegularFile(sourceFileOf(MasuCraftFixesMixinPlugin.PICKARANG_MIXIN)));
+    }
+
+    @Test
+    void everyCasinoCraftMixinIsRegisteredAndGatedOnCasinoCraft() throws IOException {
+        List<String> registeredCasinoCraftMixins = registeredMixinClassNames(readMixinConfig()).stream()
+                .filter(mixin -> mixin.startsWith(MasuCraftFixesMixinPlugin.CASINOCRAFT_MIXIN_PACKAGE))
+                .toList();
+
+        assertEquals(8, registeredCasinoCraftMixins.size(), registeredCasinoCraftMixins.toString());
+        for (String mixin : registeredCasinoCraftMixins) {
+            assertTrue(Files.isRegularFile(sourceFileOf(mixin)), mixin);
+        }
+        try (var sourceFiles = Files.list(sourceFileOf(MasuCraftFixesMixinPlugin.CASINOCRAFT_MIXIN_PACKAGE + "X").getParent())) {
+            assertEquals(registeredCasinoCraftMixins.size(), sourceFiles.count(), "every CasinoCraft mixin source is registered");
+        }
+    }
+
+    private static List<String> registeredMixinClassNames(JsonObject mixinConfig) {
+        String mixinPackage = mixinConfig.get("package").getAsString();
+        List<String> registeredMixins = new ArrayList<>();
+        for (JsonElement mixin : mixinConfig.getAsJsonArray("mixins")) {
+            registeredMixins.add(mixinPackage + "." + mixin.getAsString());
+        }
+        return registeredMixins;
+    }
+
+    private static Path sourceFileOf(String className) {
+        return Path.of("src/main/java", className.replace('.', '/') + ".java");
+    }
+
     private static JsonObject readMixinConfig() throws IOException {
         try (InputStream configStream = MasuCraftFixesMixinPluginTest.class.getResourceAsStream("/mixins.masucraftfixes.json")) {
             assertNotNull(configStream, "mixins.masucraftfixes.json is not on the test classpath");

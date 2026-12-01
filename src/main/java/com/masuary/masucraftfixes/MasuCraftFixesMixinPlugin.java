@@ -2,22 +2,31 @@ package com.masuary.masucraftfixes;
 
 import com.masuary.masucraftfixes.refinedstorage.VaultIntegrationsChunkFixCheck;
 import net.minecraftforge.fml.loading.LoadingModList;
+import net.minecraftforge.fml.loading.moddiscovery.ModFileInfo;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
+import java.nio.file.Files;
 import java.util.List;
 import java.util.Set;
 
 /**
- * Applies the mixins for an optional mod only when that mod is installed, and stops the boot when Vault Integrations'
- * own Refined Storage chunk fix would collide with ours.
+ * Applies the mixins for an optional mod only when that mod is installed, skips the Pickarang filter when MasuCrates
+ * already carries one, and stops the boot when Vault Integrations' own Refined Storage chunk fix would collide with ours.
  */
 public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
 
+    private static final Logger LOGGER = LogManager.getLogger();
+
     private static final String ORECHID_IGNEM_MIXIN = "com.masuary.masucraftfixes.mixin.OrechidIgnemMixin";
+    static final String PICKARANG_MIXIN = "com.masuary.masucraftfixes.mixin.PickarangMixin";
+    static final String MASUCRATES_PICKARANG_MIXIN_CLASS_FILE = "com/masuary/masucrates/mixin/PickarangMixin.class";
     static final String REFINED_STORAGE_MIXIN_PACKAGE = "com.masuary.masucraftfixes.mixin.refinedstorage.";
     static final String NETWORK_LISTENER_MIXIN = REFINED_STORAGE_MIXIN_PACKAGE + "NetworkListenerMixin";
+    static final String CASINOCRAFT_MIXIN_PACKAGE = "com.masuary.masucraftfixes.mixin.casinocraft.";
 
     @Override
     public void onLoad(String mixinPackage) {
@@ -33,6 +42,12 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
         if (ORECHID_IGNEM_MIXIN.equals(mixinClassName)) {
             return isModLoaded("botania");
         }
+        if (PICKARANG_MIXIN.equals(mixinClassName)) {
+            return !masuCratesCarriesOwnPickarangMixin();
+        }
+        if (mixinClassName.startsWith(CASINOCRAFT_MIXIN_PACKAGE)) {
+            return isModLoaded("casinocraft");
+        }
         if (mixinClassName.startsWith(REFINED_STORAGE_MIXIN_PACKAGE)) {
             if (!isModLoaded("refinedstorage")) {
                 return false;
@@ -47,6 +62,24 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
     private static boolean isModLoaded(String modId) {
         LoadingModList loadingModList = LoadingModList.get();
         return loadingModList != null && loadingModList.getModFileById(modId) != null;
+    }
+
+    /**
+     * The MasuCrates line on Wolds (1.2.x) ships the same Pickarang filter and {@code @Redirect}s the same
+     * {@code getEntitiesOfClass} call in {@code Pickarang.tick}; two redirects of one call fail the boot, so ours steps
+     * aside there. The Skyvault line (1.4.x) has no Pickarang mixin and keeps ours.
+     */
+    private static boolean masuCratesCarriesOwnPickarangMixin() {
+        LoadingModList loadingModList = LoadingModList.get();
+        ModFileInfo masuCratesFile = loadingModList == null ? null : loadingModList.getModFileById("masucrates");
+        if (masuCratesFile == null) {
+            return false;
+        }
+        boolean carriesOwnMixin = Files.exists(masuCratesFile.getFile().findResource(MASUCRATES_PICKARANG_MIXIN_CLASS_FILE));
+        if (carriesOwnMixin) {
+            LOGGER.info("MasuCrates carries its own Pickarang filter; PickarangMixin is not applied");
+        }
+        return carriesOwnMixin;
     }
 
     @Override

@@ -8,7 +8,7 @@ version="${file.jarVersion}"
 displayName="MasuCraft Fixes"
 authors="Masuary"
 description='''
-Server-side fixes for the MasuCraft Vault Hunters network: FTB /fly rules in vaults and with Angel flight, a LuckPerms player-limit bypass and command-block edit permission, rescue from dead vault worlds, crystal room pool suggestions, Orechid Ignem in Nether biomes, Pickarang item tag filtering, Refined Storage without forced chunk loading, and no server hang when a player is disconnected from a vault worker thread.
+Server-side fixes for the MasuCraft Vault Hunters network: FTB /fly rules in vaults and with Angel flight, a LuckPerms player-limit bypass and command-block edit permission, rescue from dead vault worlds, crystal room pool suggestions, Orechid Ignem in Nether biomes, Pickarang item tag filtering, Refined Storage without forced chunk loading, no server hang when a player is disconnected from a vault worker thread, and a CasinoCraft card-table audit log.
 '''
 
 [[dependencies.masucraftfixes]]
@@ -28,7 +28,7 @@ Server-side fixes for the MasuCraft Vault Hunters network: FTB /fly rules in vau
 [[dependencies.masucraftfixes]]
     modId="the_vault"
     mandatory=true
-    versionRange="[1.18.2-22.0.1-remastered.7226]"
+    versionRange="[1.18.2-3.22.1.7227],[1.18.2-22.0.1-remastered.7226]"
     ordering="AFTER"
     side="SERVER"
 
@@ -42,7 +42,7 @@ Server-side fixes for the MasuCraft Vault Hunters network: FTB /fly rules in vau
 [[dependencies.masucraftfixes]]
     modId="ftbessentials"
     mandatory=true
-    versionRange="[1802.2.1-build.66]"
+    versionRange="[1802.2.1-build.66],[1802.2.2-build.83]"
     ordering="AFTER"
     side="SERVER"
 
@@ -64,6 +64,13 @@ Server-side fixes for the MasuCraft Vault Hunters network: FTB /fly rules in vau
     modId="refinedstorage"
     mandatory=false
     versionRange="[1.10.6]"
+    ordering="AFTER"
+    side="SERVER"
+
+[[dependencies.masucraftfixes]]
+    modId="casinocraft"
+    mandatory=false
+    versionRange="[19.0]"
     ordering="AFTER"
     side="SERVER"
 

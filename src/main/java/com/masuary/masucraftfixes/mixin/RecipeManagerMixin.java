@@ -38,8 +38,9 @@ public abstract class RecipeManagerMixin {
                     KnownBrokenPackRecipes.RESOURCE_PATH, report.nowLoading());
         }
         if (!report.noLongerShipped().isEmpty()) {
-            MasuCraftFixes.LOGGER.warn("Listed broken pack recipes that no mod ships any more (remove them from {}): {}",
-                    KnownBrokenPackRecipes.RESOURCE_PATH, report.noLongerShipped());
+            MasuCraftFixes.LOGGER.info("{} listed broken pack recipes are not in this pack (another pack, or no longer"
+                    + " shipped; ids at DEBUG)", report.noLongerShipped().size());
+            MasuCraftFixes.LOGGER.debug("Listed broken pack recipes not in this pack: {}", report.noLongerShipped());
         }
     }
 
