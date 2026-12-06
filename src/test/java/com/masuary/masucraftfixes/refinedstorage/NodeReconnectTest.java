@@ -13,17 +13,22 @@ class NodeReconnectTest {
 
     @Test
     void nodeThatAlreadyHasANetworkAsksForNothing() {
-        assertTrue(NodeReconnect.networksToRebuild("own", List.of("neighbour")).isEmpty());
+        assertTrue(NodeReconnect.networksToRebuild(true, "own", List.of("neighbour")).isEmpty());
+    }
+
+    @Test
+    void nodeNotDiscoverableByGraphAsksForNothing() {
+        assertTrue(NodeReconnect.networksToRebuild(false, null, List.of("neighbour")).isEmpty());
     }
 
     @Test
     void nodeWithoutNeighbourNetworksAsksForNothing() {
-        assertTrue(NodeReconnect.networksToRebuild(null, Arrays.asList(null, null)).isEmpty());
+        assertTrue(NodeReconnect.networksToRebuild(true, null, Arrays.asList(null, null)).isEmpty());
     }
 
     @Test
     void eachNeighbourNetworkIsRebuiltOnceInNeighbourOrder() {
-        Set<String> networks = NodeReconnect.networksToRebuild(null, Arrays.asList("east", null, "west", "east"));
+        Set<String> networks = NodeReconnect.networksToRebuild(true, null, Arrays.asList("east", null, "west", "east"));
 
         assertEquals(List.of("east", "west"), List.copyOf(networks));
     }
