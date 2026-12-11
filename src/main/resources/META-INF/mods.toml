@@ -28,7 +28,7 @@ Server-side fixes for the MasuCraft Vault Hunters network: FTB /fly rules in vau
 [[dependencies.masucraftfixes]]
     modId="the_vault"
     mandatory=true
-    versionRange="[1.18.2-3.22.1.7227],[1.18.2-22.0.1-remastered.7226]"
+    versionRange="[1.18.2-3.22.1.7227],[1.18.2-22.0.1-remastered.7226],[1.18.2-22.0.2-remastered.7275],[1.18.2-22.0.3-remastered.7285]"
     ordering="AFTER"
     side="SERVER"
 
