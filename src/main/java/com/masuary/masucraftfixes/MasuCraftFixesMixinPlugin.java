@@ -22,6 +22,8 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
     private static final Logger LOGGER = LogManager.getLogger();
 
     private static final String ORECHID_IGNEM_MIXIN = "com.masuary.masucraftfixes.mixin.OrechidIgnemMixin";
+    static final String DRIP_SPARK_MIXIN = "com.masuary.masucraftfixes.mixin.DripSparkMixin";
+    static final String DRIP_SPARK_CLASS_FILE = "iskallia/vault/gear/drip/DripSpark.class";
     static final String PICKARANG_MIXIN = "com.masuary.masucraftfixes.mixin.PickarangMixin";
     static final String MASUCRATES_PICKARANG_MIXIN_CLASS_FILE = "com/masuary/masucrates/mixin/PickarangMixin.class";
     static final String REFINED_STORAGE_MIXIN_PACKAGE = "com.masuary.masucraftfixes.mixin.refinedstorage.";
@@ -41,6 +43,9 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (ORECHID_IGNEM_MIXIN.equals(mixinClassName)) {
             return isModLoaded("botania");
+        }
+        if (DRIP_SPARK_MIXIN.equals(mixinClassName)) {
+            return vaultCarriesDripSpark();
         }
         if (PICKARANG_MIXIN.equals(mixinClassName)) {
             return !masuCratesCarriesOwnPickarangMixin();
@@ -62,6 +67,16 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
     private static boolean isModLoaded(String modId) {
         LoadingModList loadingModList = LoadingModList.get();
         return loadingModList != null && loadingModList.getModFileById(modId) != null;
+    }
+
+    /**
+     * Only VH Remastered 7285+ ships {@code DripSpark}; older VH builds (and Wolds 7227) skip this mixin so they
+     * continue booting without a missing target error.
+     */
+    private static boolean vaultCarriesDripSpark() {
+        LoadingModList loadingModList = LoadingModList.get();
+        ModFileInfo vaultFile = loadingModList == null ? null : loadingModList.getModFileById("the_vault");
+        return vaultFile != null && Files.exists(vaultFile.getFile().findResource(DRIP_SPARK_CLASS_FILE));
     }
 
     /**

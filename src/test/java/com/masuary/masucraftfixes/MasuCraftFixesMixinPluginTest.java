@@ -45,6 +45,14 @@ class MasuCraftFixesMixinPluginTest {
     }
 
     @Test
+    void dripSparkGateNamesTheRegisteredDripSparkMixin() throws IOException {
+        List<String> registeredMixins = registeredMixinClassNames(readMixinConfig());
+
+        assertTrue(registeredMixins.contains(MasuCraftFixesMixinPlugin.DRIP_SPARK_MIXIN), registeredMixins.toString());
+        assertTrue(Files.isRegularFile(sourceFileOf(MasuCraftFixesMixinPlugin.DRIP_SPARK_MIXIN)));
+    }
+
+    @Test
     void everyCasinoCraftMixinIsRegisteredAndGatedOnCasinoCraft() throws IOException {
         List<String> registeredCasinoCraftMixins = registeredMixinClassNames(readMixinConfig()).stream()
                 .filter(mixin -> mixin.startsWith(MasuCraftFixesMixinPlugin.CASINOCRAFT_MIXIN_PACKAGE))
