@@ -5,11 +5,14 @@ import net.minecraftforge.fml.loading.LoadingModList;
 import net.minecraftforge.fml.loading.moddiscovery.ModFileInfo;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
+import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
@@ -24,6 +27,9 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
     private static final String ORECHID_IGNEM_MIXIN = "com.masuary.masucraftfixes.mixin.OrechidIgnemMixin";
     static final String DRIP_SPARK_MIXIN = "com.masuary.masucraftfixes.mixin.DripSparkMixin";
     static final String DRIP_SPARK_CLASS_FILE = "iskallia/vault/gear/drip/DripSpark.class";
+    static final String DISCONNECT_MIXIN = "com.masuary.masucraftfixes.mixin.ServerGamePacketListenerImplMixin";
+    static final String VAULT_SERVER_PLAY_NET_HANDLER_MIXIN = "iskallia/vault/mixin/MixinServerPlayNetHandler.class";
+    static final String VAULT_DISCONNECT_REDIRECT_METHOD = "finishDisconnectWithoutWaitingOnTheMainThread";
     static final String PICKARANG_MIXIN = "com.masuary.masucraftfixes.mixin.PickarangMixin";
     static final String MASUCRATES_PICKARANG_MIXIN_CLASS_FILE = "com/masuary/masucrates/mixin/PickarangMixin.class";
     static final String REFINED_STORAGE_MIXIN_PACKAGE = "com.masuary.masucraftfixes.mixin.refinedstorage.";
@@ -46,6 +52,9 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
         }
         if (DRIP_SPARK_MIXIN.equals(mixinClassName)) {
             return vaultCarriesDripSpark();
+        }
+        if (DISCONNECT_MIXIN.equals(mixinClassName)) {
+            return !vaultHandlesOffThreadDisconnect();
         }
         if (PICKARANG_MIXIN.equals(mixinClassName)) {
             return !masuCratesCarriesOwnPickarangMixin();
@@ -77,6 +86,35 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
         LoadingModList loadingModList = LoadingModList.get();
         ModFileInfo vaultFile = loadingModList == null ? null : loadingModList.getModFileById("the_vault");
         return vaultFile != null && Files.exists(vaultFile.getFile().findResource(DRIP_SPARK_CLASS_FILE));
+    }
+
+    /**
+     * VH Remastered 7307+ (4.0.4) redirects {@code ServerGamePacketListenerImpl.disconnect}'s {@code executeBlocking}
+     * call in its own {@code MixinServerPlayNetHandler}; two {@code @Redirect}s of the same call crash the boot.
+     */
+    private static boolean vaultHandlesOffThreadDisconnect() {
+        LoadingModList loadingModList = LoadingModList.get();
+        ModFileInfo vaultFile = loadingModList == null ? null : loadingModList.getModFileById("the_vault");
+        if (vaultFile == null) {
+            return false;
+        }
+        Path mixinClassFile = vaultFile.getFile().findResource(VAULT_SERVER_PLAY_NET_HANDLER_MIXIN);
+        if (!Files.exists(mixinClassFile)) {
+            return false;
+        }
+        try {
+            ClassNode node = new ClassNode();
+            new ClassReader(Files.readAllBytes(mixinClassFile))
+                    .accept(node, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            boolean handledByVault = node.methods.stream()
+                    .anyMatch(method -> VAULT_DISCONNECT_REDIRECT_METHOD.equals(method.name));
+            if (handledByVault) {
+                LOGGER.info("The Vault carries its own off-thread disconnect hand-off; ServerGamePacketListenerImplMixin is not applied");
+            }
+            return handledByVault;
+        } catch (IOException failure) {
+            throw new IllegalStateException("Cannot inspect " + VAULT_SERVER_PLAY_NET_HANDLER_MIXIN + " in the_vault", failure);
+        }
     }
 
     /**
