@@ -53,6 +53,16 @@ class MasuCraftFixesMixinPluginTest {
     }
 
     @Test
+    void clientboundPacketGuardGatesNameRegisteredMixins() throws IOException {
+        List<String> registeredMixins = registeredMixinClassNames(readMixinConfig());
+
+        assertTrue(registeredMixins.contains(MasuCraftFixesMixinPlugin.PLAYER_CHARGE_MESSAGE_MIXIN), registeredMixins.toString());
+        assertTrue(Files.isRegularFile(sourceFileOf(MasuCraftFixesMixinPlugin.PLAYER_CHARGE_MESSAGE_MIXIN)));
+        assertTrue(registeredMixins.contains(MasuCraftFixesMixinPlugin.SHELL_QUILLS_MESSAGE_MIXIN), registeredMixins.toString());
+        assertTrue(Files.isRegularFile(sourceFileOf(MasuCraftFixesMixinPlugin.SHELL_QUILLS_MESSAGE_MIXIN)));
+    }
+
+    @Test
     void everyCasinoCraftMixinIsRegisteredAndGatedOnCasinoCraft() throws IOException {
         List<String> registeredCasinoCraftMixins = registeredMixinClassNames(readMixinConfig()).stream()
                 .filter(mixin -> mixin.startsWith(MasuCraftFixesMixinPlugin.CASINOCRAFT_MIXIN_PACKAGE))

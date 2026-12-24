@@ -6,6 +6,7 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "AngelFlightMixin",
+    "ClientboundPlayerChargeMessageMixin",
     "CommandBlockEditMixin",
     "DripSparkMixin",
     "FTBCheatCommandsMixin",
@@ -16,6 +17,7 @@
     "PlayerListMixin",
     "RecipeManagerMixin",
     "ServerGamePacketListenerImplMixin",
+    "ShellQuillsMessageMixin",
     "casinocraft.BlockEntityMachineMixin",
     "casinocraft.MenuProviderMixin",
     "casinocraft.MessageInventoryServerHandlerMixin",
