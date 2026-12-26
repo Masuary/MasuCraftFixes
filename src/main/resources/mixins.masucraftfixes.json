@@ -17,6 +17,7 @@
     "PlayerListMixin",
     "RecipeManagerMixin",
     "ServerGamePacketListenerImplMixin",
+    "ServerVaultsMixin",
     "ShellQuillsMessageMixin",
     "casinocraft.BlockEntityMachineMixin",
     "casinocraft.MenuProviderMixin",

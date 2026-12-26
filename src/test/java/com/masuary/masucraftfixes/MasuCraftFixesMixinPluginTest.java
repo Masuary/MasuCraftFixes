@@ -77,6 +77,15 @@ class MasuCraftFixesMixinPluginTest {
         }
     }
 
+    @Test
+    void serverVaultsMixinIsRegisteredAndSourceExists() throws IOException {
+        List<String> registeredMixins = registeredMixinClassNames(readMixinConfig());
+        String serverVaultsMixin = "com.masuary.masucraftfixes.mixin.ServerVaultsMixin";
+
+        assertTrue(registeredMixins.contains(serverVaultsMixin), registeredMixins.toString());
+        assertTrue(Files.isRegularFile(sourceFileOf(serverVaultsMixin)));
+    }
+
     private static List<String> registeredMixinClassNames(JsonObject mixinConfig) {
         String mixinPackage = mixinConfig.get("package").getAsString();
         List<String> registeredMixins = new ArrayList<>();

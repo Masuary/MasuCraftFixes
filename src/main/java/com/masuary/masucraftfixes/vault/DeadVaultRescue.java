@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -52,9 +53,27 @@ public class DeadVaultRescue {
         return rescueDimension;
     }
 
+    static boolean shouldResetSpectatorToSurvival(boolean isSpectator, boolean isOperator) {
+        return isSpectator && !isOperator;
+    }
+
+    static boolean shouldClearInvulnerability(boolean isInvulnerable, boolean isCreative, boolean isOperator) {
+        return isInvulnerable && !isCreative && !isOperator;
+    }
+
     @SubscribeEvent
     public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getPlayer() instanceof ServerPlayer player && PLAYERS_AWAITING_MESSAGE.remove(player.getUUID())) {
+            boolean isOperator = player.hasPermissions(2);
+            if (shouldResetSpectatorToSurvival(player.isSpectator(), isOperator)) {
+                player.setGameMode(GameType.SURVIVAL);
+                MasuCraftFixes.LOGGER.info("Reset rescued player {} from spectator mode to survival",
+                        player.getGameProfile().getName());
+            }
+            if (shouldClearInvulnerability(player.isInvulnerable(), player.isCreative(), isOperator)) {
+                player.setInvulnerable(false);
+            }
+            player.setForcedPose(null);
             player.sendMessage(new TextComponent("Your vault could not be loaded, so you were sent back to your spawn point.")
                     .withStyle(ChatFormatting.GOLD), player.getUUID());
         }

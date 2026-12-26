@@ -4,6 +4,7 @@ import com.masuary.masucraftfixes.MasuCraftFixes;
 import com.masuary.masucraftfixes.refinedstorage.RefinedStorageStatus;
 import com.masuary.masucraftfixes.vault.CrystalCommandSuggestions;
 import com.masuary.masucraftfixes.vault.DeadVaultRescue;
+import com.masuary.masucraftfixes.vault.FinishedVaultCleanup;
 import com.mojang.brigadier.context.CommandContext;
 import net.luckperms.api.LuckPermsProvider;
 import net.minecraft.ChatFormatting;
@@ -36,6 +37,7 @@ public class StatusCommand {
         lines.add("LuckPerms: " + luckPermsState() + " (player limit bypass and command block edit nodes)");
         lines.add("Crystal addRoom pool suggestions: " + (CrystalCommandSuggestions.isAvailable() ? "on" : "OFF, see the startup log"));
         lines.add("Players rescued from dead vault worlds since start: " + DeadVaultRescue.rescuedSinceStart());
+        lines.add("Leaked finished vault worlds released since start: " + FinishedVaultCleanup.zombieVaultsCleanedSinceStart());
         lines.addAll(refinedStorageLines(source));
         source.sendSuccess(new TextComponent(lines.get(0)).withStyle(ChatFormatting.GOLD), false);
         for (String line : lines.subList(1, lines.size())) {
