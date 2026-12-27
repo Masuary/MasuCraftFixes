@@ -2,6 +2,7 @@ package com.masuary.masucraftfixes.command;
 
 import com.masuary.masucraftfixes.MasuCraftFixes;
 import com.masuary.masucraftfixes.refinedstorage.RefinedStorageStatus;
+import com.masuary.masucraftfixes.spawning.NaturalSpawnerOptimization;
 import com.masuary.masucraftfixes.vault.CrystalCommandSuggestions;
 import com.masuary.masucraftfixes.vault.DeadVaultRescue;
 import com.masuary.masucraftfixes.vault.FinishedVaultCleanup;
@@ -38,6 +39,7 @@ public class StatusCommand {
         lines.add("Crystal addRoom pool suggestions: " + (CrystalCommandSuggestions.isAvailable() ? "on" : "OFF, see the startup log"));
         lines.add("Players rescued from dead vault worlds since start: " + DeadVaultRescue.rescuedSinceStart());
         lines.add("Leaked finished vault worlds released since start: " + FinishedVaultCleanup.zombieVaultsCleanedSinceStart());
+        lines.add(NaturalSpawnerOptimization.statusSummary());
         lines.addAll(refinedStorageLines(source));
         source.sendSuccess(new TextComponent(lines.get(0)).withStyle(ChatFormatting.GOLD), false);
         for (String line : lines.subList(1, lines.size())) {

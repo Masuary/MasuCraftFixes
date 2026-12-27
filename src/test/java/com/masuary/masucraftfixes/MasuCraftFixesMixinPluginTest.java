@@ -86,6 +86,24 @@ class MasuCraftFixesMixinPluginTest {
         assertTrue(Files.isRegularFile(sourceFileOf(serverVaultsMixin)));
     }
 
+    @Test
+    void blockableEventLoopMixinIsRegisteredAndSourceExists() throws IOException {
+        List<String> registeredMixins = registeredMixinClassNames(readMixinConfig());
+        String blockableEventLoopMixin = "com.masuary.masucraftfixes.mixin.BlockableEventLoopMixin";
+
+        assertTrue(registeredMixins.contains(blockableEventLoopMixin), registeredMixins.toString());
+        assertTrue(Files.isRegularFile(sourceFileOf(blockableEventLoopMixin)));
+    }
+
+    @Test
+    void naturalSpawnerMixinIsRegisteredAndSourceExists() throws IOException {
+        List<String> registeredMixins = registeredMixinClassNames(readMixinConfig());
+        String naturalSpawnerMixin = "com.masuary.masucraftfixes.mixin.NaturalSpawnerMixin";
+
+        assertTrue(registeredMixins.contains(naturalSpawnerMixin), registeredMixins.toString());
+        assertTrue(Files.isRegularFile(sourceFileOf(naturalSpawnerMixin)));
+    }
+
     private static List<String> registeredMixinClassNames(JsonObject mixinConfig) {
         String mixinPackage = mixinConfig.get("package").getAsString();
         List<String> registeredMixins = new ArrayList<>();
