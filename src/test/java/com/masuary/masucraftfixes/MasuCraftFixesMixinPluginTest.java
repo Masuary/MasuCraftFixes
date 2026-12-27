@@ -104,6 +104,15 @@ class MasuCraftFixesMixinPluginTest {
         assertTrue(Files.isRegularFile(sourceFileOf(naturalSpawnerMixin)));
     }
 
+    @Test
+    void statCollectorMixinIsRegisteredAndSourceExists() throws IOException {
+        List<String> registeredMixins = registeredMixinClassNames(readMixinConfig());
+        String statCollectorMixin = "com.masuary.masucraftfixes.mixin.StatCollectorMixin";
+
+        assertTrue(registeredMixins.contains(statCollectorMixin), registeredMixins.toString());
+        assertTrue(Files.isRegularFile(sourceFileOf(statCollectorMixin)));
+    }
+
     private static List<String> registeredMixinClassNames(JsonObject mixinConfig) {
         String mixinPackage = mixinConfig.get("package").getAsString();
         List<String> registeredMixins = new ArrayList<>();

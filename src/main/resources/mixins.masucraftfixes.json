@@ -21,6 +21,7 @@
     "ServerGamePacketListenerImplMixin",
     "ServerVaultsMixin",
     "ShellQuillsMessageMixin",
+    "StatCollectorMixin",
     "casinocraft.BlockEntityMachineMixin",
     "casinocraft.MenuProviderMixin",
     "casinocraft.MessageInventoryServerHandlerMixin",
