@@ -11,17 +11,25 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class StoppingExecuteHandOffTest {
 
     private static final class TestServerLoop extends BlockableEventLoop<Runnable> {
 
         private final AtomicReference<Thread> serverThread = new AtomicReference<>();
+        private final AtomicBoolean stopped = new AtomicBoolean(false);
 
         TestServerLoop() {
             super("test-server");
+        }
+
+        void setStopped(boolean value) {
+            stopped.set(value);
+        }
+
+        void enqueueDirect(Runnable runnable) {
+            tell(wrapRunnable(runnable));
         }
 
         void runPendingTasks() {
@@ -30,6 +38,11 @@ class StoppingExecuteHandOffTest {
 
         void bindToCurrentThread() {
             serverThread.set(Thread.currentThread());
+        }
+
+        @Override
+        protected boolean scheduleExecutables() {
+            return super.scheduleExecutables() && !stopped.get();
         }
 
         @Override
@@ -49,19 +62,24 @@ class StoppingExecuteHandOffTest {
     }
 
     @Test
-    void offThreadCallWhileStoppingDoesNotBlockWhenServerThreadWaitsForWorker() throws Exception {
+    void offThreadCallWhileStoppingBeforeStoppedEnqueuesWithoutBlockingWhenServerThreadWaitsForWorker() throws Exception {
         TestServerLoop server = new TestServerLoop();
-        AtomicBoolean running = new AtomicBoolean(false);
         List<String> executedOnThreads = new CopyOnWriteArrayList<>();
         CountDownLatch workerFinished = new CountDownLatch(1);
-        AtomicReference<Boolean> workerHandedOff = new AtomicReference<>();
+        AtomicReference<StoppingExecuteHandOff.Action> workerAction = new AtomicReference<>();
         AtomicReference<Boolean> workerFinishedInTime = new AtomicReference<>();
 
         Thread serverThread = new Thread(() -> {
             server.bindToCurrentThread();
             Thread worker = new Thread(() -> {
-                workerHandedOff.set(StoppingExecuteHandOff.handOffIfStopping(
-                        server, running::get, () -> executedOnThreads.add(Thread.currentThread().getName())));
+                Runnable task = () -> executedOnThreads.add(Thread.currentThread().getName());
+                StoppingExecuteHandOff.Action action = StoppingExecuteHandOff.decideOffThreadAction(
+                        server, false, false, task);
+                workerAction.set(action);
+                if (action == StoppingExecuteHandOff.Action.ENQUEUE) {
+                    server.setStopped(true);
+                    server.enqueueDirect(task);
+                }
                 workerFinished.countDown();
             }, "luckperms-worker-7");
             worker.start();
@@ -71,61 +89,65 @@ class StoppingExecuteHandOffTest {
                 Thread.currentThread().interrupt();
                 throw new IllegalStateException("server thread interrupted", interrupted);
             }
+            assertEquals(List.of(), executedOnThreads);
             server.runPendingTasks();
         }, "Server thread");
         serverThread.start();
         serverThread.join(TimeUnit.SECONDS.toMillis(10));
 
         assertEquals(Boolean.TRUE, workerFinishedInTime.get(), "the worker waited for the blocked server thread");
-        assertEquals(Boolean.TRUE, workerHandedOff.get());
+        assertEquals(StoppingExecuteHandOff.Action.ENQUEUE, workerAction.get());
         assertEquals(List.of("Server thread"), executedOnThreads);
     }
 
     @Test
-    void offThreadCallWhileRunningReturnsFalseWithoutQueueing() throws Exception {
+    void offThreadCallWhileStoppedDropsInsteadOfRunningOnWorkerThread() {
         TestServerLoop server = new TestServerLoop();
-        AtomicBoolean running = new AtomicBoolean(true);
-        AtomicReference<Boolean> handedOff = new AtomicReference<>();
+        server.setStopped(true);
 
-        Thread serverThread = new Thread(() -> {
-            server.bindToCurrentThread();
-            Thread worker = new Thread(() -> {
-                handedOff.set(StoppingExecuteHandOff.handOffIfStopping(server, running::get, () -> {
-                    throw new AssertionError("task must not be queued while running");
-                }));
-            }, "luckperms-worker-7");
-            worker.start();
-            try {
-                worker.join(TimeUnit.SECONDS.toMillis(5));
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException("server thread interrupted", interrupted);
-            }
-        }, "Server thread");
-        serverThread.start();
-        serverThread.join(TimeUnit.SECONDS.toMillis(10));
+        StoppingExecuteHandOff.Action action = StoppingExecuteHandOff.decideOffThreadAction(
+                server, false, true, () -> {
+                    throw new AssertionError("stopped task must be dropped, not executed");
+                });
 
-        assertFalse(handedOff.get());
+        assertEquals(StoppingExecuteHandOff.Action.DROP, action);
         assertEquals(0, server.getPendingTasksCount());
     }
 
     @Test
-    void serverThreadCallWhileStoppingReturnsFalseWithoutQueueing() throws Exception {
+    void offThreadCallDuringCrashShutdownDropsWhenStoppedEvenIfRunningStillTrue() {
         TestServerLoop server = new TestServerLoop();
-        AtomicBoolean running = new AtomicBoolean(false);
-        AtomicReference<Boolean> handedOff = new AtomicReference<>();
+        server.setStopped(true);
 
-        Thread serverThread = new Thread(() -> {
-            server.bindToCurrentThread();
-            handedOff.set(StoppingExecuteHandOff.handOffIfStopping(server, running::get, () -> {
-                throw new AssertionError("task must not be queued on the server thread");
-            }));
-        }, "Server thread");
-        serverThread.start();
-        serverThread.join(TimeUnit.SECONDS.toMillis(10));
+        StoppingExecuteHandOff.Action action = StoppingExecuteHandOff.decideOffThreadAction(
+                server, true, true, () -> {
+                    throw new AssertionError("crash-path stopped task must be dropped");
+                });
 
-        assertFalse(handedOff.get());
+        assertEquals(StoppingExecuteHandOff.Action.DROP, action);
         assertEquals(0, server.getPendingTasksCount());
-        assertTrue(server.getPendingTasksCount() == 0);
+    }
+
+    @Test
+    void offThreadCallWhileRunningAndNotStoppedProceeds() {
+        TestServerLoop server = new TestServerLoop();
+
+        StoppingExecuteHandOff.Action action = StoppingExecuteHandOff.decideOffThreadAction(
+                server, true, false, () -> {
+                    throw new AssertionError("task must not be queued while running");
+                });
+
+        assertEquals(StoppingExecuteHandOff.Action.PROCEED, action);
+        assertEquals(0, server.getPendingTasksCount());
+    }
+
+    @Test
+    void nullRunnableWhileStoppingOrStoppedFailsFast() {
+        TestServerLoop server = new TestServerLoop();
+
+        assertThrows(NullPointerException.class,
+                () -> StoppingExecuteHandOff.decideOffThreadAction(server, false, false, null));
+        assertThrows(NullPointerException.class,
+                () -> StoppingExecuteHandOff.decideOffThreadAction(server, false, true, null));
     }
 }
