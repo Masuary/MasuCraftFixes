@@ -17,11 +17,15 @@ public class VaultFlightRule {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
             return;
         }
-        if (player.hasDisconnected() || player.isDeadOrDying() || player.hasPermissions(4)) {
+        if (player.hasDisconnected() || player.isDeadOrDying()) {
             return;
         }
-        if (VaultDimensions.isVaultWorld(player.level)) {
+        if (shouldDisableFlight(VaultDimensions.isVaultWorld(player.level), player.isSpectator(), player.hasPermissions(4))) {
             FtbFlight.disable(player);
         }
+    }
+
+    static boolean shouldDisableFlight(boolean isVaultWorld, boolean isSpectator, boolean isOperator) {
+        return isVaultWorld && !isSpectator && !isOperator;
     }
 }

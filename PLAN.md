@@ -1,6 +1,14 @@
 # MasuCraftFixes - Plan
 
-## In progress
+## Completed
+
+### Allow vault spectators to keep flight in VaultFlightRule (2026-12-28, v1.10.10)
+**Problem:** `VaultFlightRule` stripped FTB `/fly` / flight from non-op players inside vault dimensions without exempting players in `GameType.SPECTATOR` (needed for cross-server VH3 Spectator Terminal).
+**Fix:**
+- Added `player.isSpectator()` guard via `VaultFlightRule.shouldDisableFlight(isVaultWorld, isSpectator, isOperator)`.
+- Added `VaultFlightRuleTest`, bumped `build.gradle` `1.10.9 -> 1.10.10`.
+- [x] `./gradlew --parallel --max-workers=8 build` (JDK 17, 0 warnings, 18 suites / 69 tests pass): `build/libs/masucraftfixes-1.10.10.jar` (`117,522` B, SHA-256 `f8943e6f38660ce94e1bdde9cf6cbbd396fbe2167009736fb98b1c2610179646`); removed redundant `player.hasPermissions(4)` check during `/mod-code-audit` cleanup (`8.0/10` overall). Deep Audit Pass 1 & Pass 2: `0` defects.
+- [x] Live 2-client `VH-Remastered` testnet QA (`MAIN` + `VOID`, Pass 1 + Pass 2 re-verification): non-op `CrowleyEU` stayed in `SPECTATOR` inside `VOID` vault without being grounded or kicked; zero errors/warnings from `masucraftfixes` in `MAIN`/`VOID` logs.
 
 ### Prevent StatCollector.triggerShareEvent NPE for exited co-op runners (2026-12-27, v1.10.9)
 **Problem:** On Skyvault `OMNI` (2026-12-27, 163+ NPEs in Docker/Pterodactyl stderr), `StatCollector.triggerShareEvent` (`the_vault-1.18.2-22.0.4-remastered.7307.jar`, line 749) calls `vault.get(Vault.LISTENERS).get(playerId).getPlayer()` without checking whether `Listeners.get(playerId)` is `null`. When a co-op runner leaves a vault early while teammates continue, they are removed from `Vault.LISTENERS` while their `StatCollector` remains in `Vault.STATS`. Every new room discovered by remaining runners hits the exited member in `shareDiscoveredRoom` -> `triggerShareEvent`, throwing an NPE that aborts the `party.getMembers()` loop and skips `shareDiscoveredTunnel` for that tick. The identical non-lambda signature exists across all 5 supported `the_vault` builds (`7227`, `7226`, `7275`, `7285`, `7307`).
