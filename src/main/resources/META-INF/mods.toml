@@ -8,7 +8,7 @@ version="${file.jarVersion}"
 displayName="MasuCraft Fixes"
 authors="Masuary"
 description='''
-Server-side fixes for the MasuCraft Vault Hunters network: FTB /fly rules in vaults and with Angel flight, a LuckPerms player-limit bypass and command-block edit permission, rescue from dead vault worlds, finished-vault cleanup, co-op room-share NPE guard, indexed /the_vault open_snapshot lookups with collectAll diagnostics, crystal room pool suggestions, Greed Drip cross-server broadcasts, VH 7307 forged clientbound packet guards, Orechid Ignem in Nether biomes, Pickarang item tag filtering, Refined Storage without forced chunk loading, no server hang when a player is disconnected from a vault worker thread, no off-thread executeBlocking deadlock during server shutdown, NaturalSpawner empty-chunk / empty-air-band / placement-order optimization, and a CasinoCraft card-table audit log.
+Server-side fixes for the MasuCraft Vault Hunters network: FTB /fly rules in vaults and with Angel flight, a LuckPerms player-limit bypass and command-block edit permission, rescue from dead vault worlds, finished-vault cleanup, co-op room-share NPE guard, indexed /the_vault open_snapshot lookups with collectAll diagnostics, Vault History compressed network frame-limit cap, crystal room pool suggestions, Greed Drip cross-server broadcasts, VH 7307 forged clientbound packet guards, Orechid Ignem in Nether biomes, Pickarang item tag filtering, Refined Storage without forced chunk loading, no server hang when a player is disconnected from a vault worker thread, no off-thread executeBlocking deadlock during server shutdown, NaturalSpawner empty-chunk / empty-air-band / placement-order optimization, and a CasinoCraft card-table audit log.
 '''
 
 [[dependencies.masucraftfixes]]

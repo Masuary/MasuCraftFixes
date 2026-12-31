@@ -123,6 +123,14 @@ class MasuCraftFixesMixinPluginTest {
         assertTrue(Files.isRegularFile(sourceFileOf(MasuCraftFixesMixinPlugin.OPEN_VAULT_SNAPSHOT_COMMAND_MIXIN)));
     }
 
+    @Test
+    void vaultPlayerHistoricDataMessageMixinIsRegisteredAndSourceExists() throws IOException {
+        List<String> registeredMixins = registeredMixinClassNames(readMixinConfig());
+
+        assertTrue(registeredMixins.contains(MasuCraftFixesMixinPlugin.VAULT_PLAYER_HISTORIC_DATA_MESSAGE_MIXIN), registeredMixins.toString());
+        assertTrue(Files.isRegularFile(sourceFileOf(MasuCraftFixesMixinPlugin.VAULT_PLAYER_HISTORIC_DATA_MESSAGE_MIXIN)));
+    }
+
     private static List<String> registeredMixinClassNames(JsonObject mixinConfig) {
         String mixinPackage = mixinConfig.get("package").getAsString();
         List<String> registeredMixins = new ArrayList<>();

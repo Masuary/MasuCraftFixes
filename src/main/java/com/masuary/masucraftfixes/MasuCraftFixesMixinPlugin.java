@@ -36,6 +36,9 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
     static final String VAULT_SNAPSHOT_REFERENCE_CLASS_FILE = "iskallia/vault/world/data/VaultSnapshots$SnapshotReference.class";
     static final String PLAYER_VAULT_HISTORY_DATA_CLASS_FILE = "iskallia/vault/world/data/PlayerVaultHistoryData.class";
     static final String OPEN_VAULT_SNAPSHOT_COMMAND_CLASS_FILE = "iskallia/vault/command/OpenVaultSnapshotCommand.class";
+    static final String VAULT_PLAYER_HISTORIC_DATA_MESSAGE_MIXIN = "com.masuary.masucraftfixes.mixin.VaultPlayerHistoricDataMessageMixin";
+    static final String VAULT_PLAYER_HISTORIC_DATA_MESSAGE_CLASS_FILE = "iskallia/vault/network/message/VaultPlayerHistoricDataMessage$S2C.class";
+    static final String VAULT_PLAYER_HISTORIC_DATA_CAREER_CLASS_FILE = "iskallia/vault/network/message/VaultPlayerHistoricDataMessage$Career.class";
     static final String DISCONNECT_MIXIN = "com.masuary.masucraftfixes.mixin.ServerGamePacketListenerImplMixin";
     static final String VAULT_SERVER_PLAY_NET_HANDLER_MIXIN = "iskallia/vault/mixin/MixinServerPlayNetHandler.class";
     static final String VAULT_DISCONNECT_REDIRECT_METHOD = "finishDisconnectWithoutWaitingOnTheMainThread";
@@ -72,6 +75,10 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
             return vaultCarriesClass(VAULT_SNAPSHOT_REFERENCE_CLASS_FILE)
                     && vaultCarriesClass(PLAYER_VAULT_HISTORY_DATA_CLASS_FILE)
                     && vaultCarriesClass(OPEN_VAULT_SNAPSHOT_COMMAND_CLASS_FILE);
+        }
+        if (VAULT_PLAYER_HISTORIC_DATA_MESSAGE_MIXIN.equals(mixinClassName)) {
+            return vaultCarriesClass(VAULT_PLAYER_HISTORIC_DATA_MESSAGE_CLASS_FILE)
+                    && vaultCarriesClass(VAULT_PLAYER_HISTORIC_DATA_CAREER_CLASS_FILE);
         }
         if (DISCONNECT_MIXIN.equals(mixinClassName)) {
             return !vaultHandlesOffThreadDisconnect();

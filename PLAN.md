@@ -2,6 +2,15 @@
 
 ## Completed
 
+### Vault History `EncoderException` compressed wire-size budget (2026-12-31, v1.10.12)
+**Problem:** On live Skyvault `MAIN` (`BulTan81`, `InceptionBear`), pressing `H` (`VaultPlayerHistoricDataMessage$S2C.encode`) filled up to `the_vault`'s hardcoded `8,388,608` B uncompressed limit, which zlib-compressed to `2.19-2.32 MB` and exceeded Netty/Velocity's 3-byte VarInt frame cap (`2,097,151` B), kicking players before Vault History could open.
+**Fix:**
+- Added `vault.HistoricDataPacketCap` + `mixin.VaultPlayerHistoricDataMessageMixin` (injects `AFTER` `Career.encode`, cancellable, `@Final @Shadow snapshots`, gated on `$S2C` + `$Career`, verified byte-identical in Skyvault `7307` and Wolds `7227`).
+- Enforces `8,300,000` B uncompressed and `1,900,000` B zlib-compressed wire limits (counts `buffer.writerIndex() + 28` overhead, uses `long` arithmetic, skips `Deflater` below `1,850,000` B, reuses fixed 16 KiB encode/deflate scratch buffers, tracks accepted compressed size separately, `deflater.end()` in `finally`); trimmed-packet counter in `/masucraftfixes status`.
+- [x] `./gradlew --parallel --max-workers=8 clean build` (JDK 17, 0 warnings, `-Werror`, `20` suites / `84` tests green).
+- [x] Cross-family audits (`mod-bytecode-auditor` + `Ultra Claude Opus 5.5`): 0 Critical, 0 High; applied scratch-buffer reuse, `long` arithmetic, accepted compressed size tracking, header overhead, and `@Final` shadow polish.
+- [x] Live QA on isolated `VH-Remastered MAIN` testnet + `4.0.4-qa` client (prior build `45510b2e...`): booted `Done (6.636s)!`, `VaultPlayerHistoricDataMessageMixin` applied cleanly, `H` opened `StatisticsElementContainerScreen` with zero kicks/errors, `masucraftfixes status` reported `1.10.12` and `trimmed=0`.
+
 ### Indexed `/the_vault open_snapshot` lookups and `collectAll` diagnostic (2026-12-31, v1.10.11)
 **Problem:** On live Skyvault `MAIN` (`9,981` manifest entries, `9,978` files / `318.2 MB`), `the_vault`'s `OpenVaultSnapshotCommand` (`permissionLevel = 0`, runnable by any player) called `VaultSnapshots.getAll()` -> `collectAll()` synchronously on `Server thread` for both `open` (every `<player> [Vault]` chat link click) and `list`, causing `27-36s` full server freezes and `+4.3 GB / 15s` heap spikes.
 **Fix:**

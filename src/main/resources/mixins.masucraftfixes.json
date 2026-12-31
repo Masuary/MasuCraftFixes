@@ -23,6 +23,7 @@
     "ServerVaultsMixin",
     "ShellQuillsMessageMixin",
     "StatCollectorMixin",
+    "VaultPlayerHistoricDataMessageMixin",
     "VaultSnapshotsMixin",
     "casinocraft.BlockEntityMachineMixin",
     "casinocraft.MenuProviderMixin",
