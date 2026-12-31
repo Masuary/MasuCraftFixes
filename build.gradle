@@ -16,7 +16,7 @@ plugins {
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'org.spongepowered.mixin'
 
-version = '1.10.10'
+version = '1.10.11'
 group = 'com.masuary.masucraftfixes'
 archivesBaseName = 'masucraftfixes'
 

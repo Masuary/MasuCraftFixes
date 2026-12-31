@@ -31,6 +31,11 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
     static final String PLAYER_CHARGE_MESSAGE_CLASS_FILE = "iskallia/vault/network/message/ClientboundPlayerChargeMessage.class";
     static final String SHELL_QUILLS_MESSAGE_MIXIN = "com.masuary.masucraftfixes.mixin.ShellQuillsMessageMixin";
     static final String SHELL_QUILLS_MESSAGE_CLASS_FILE = "iskallia/vault/network/message/ShellQuillsMessage.class";
+    static final String VAULT_SNAPSHOTS_MIXIN = "com.masuary.masucraftfixes.mixin.VaultSnapshotsMixin";
+    static final String OPEN_VAULT_SNAPSHOT_COMMAND_MIXIN = "com.masuary.masucraftfixes.mixin.OpenVaultSnapshotCommandMixin";
+    static final String VAULT_SNAPSHOT_REFERENCE_CLASS_FILE = "iskallia/vault/world/data/VaultSnapshots$SnapshotReference.class";
+    static final String PLAYER_VAULT_HISTORY_DATA_CLASS_FILE = "iskallia/vault/world/data/PlayerVaultHistoryData.class";
+    static final String OPEN_VAULT_SNAPSHOT_COMMAND_CLASS_FILE = "iskallia/vault/command/OpenVaultSnapshotCommand.class";
     static final String DISCONNECT_MIXIN = "com.masuary.masucraftfixes.mixin.ServerGamePacketListenerImplMixin";
     static final String VAULT_SERVER_PLAY_NET_HANDLER_MIXIN = "iskallia/vault/mixin/MixinServerPlayNetHandler.class";
     static final String VAULT_DISCONNECT_REDIRECT_METHOD = "finishDisconnectWithoutWaitingOnTheMainThread";
@@ -62,6 +67,11 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
         }
         if (SHELL_QUILLS_MESSAGE_MIXIN.equals(mixinClassName)) {
             return vaultCarriesClass(SHELL_QUILLS_MESSAGE_CLASS_FILE);
+        }
+        if (VAULT_SNAPSHOTS_MIXIN.equals(mixinClassName) || OPEN_VAULT_SNAPSHOT_COMMAND_MIXIN.equals(mixinClassName)) {
+            return vaultCarriesClass(VAULT_SNAPSHOT_REFERENCE_CLASS_FILE)
+                    && vaultCarriesClass(PLAYER_VAULT_HISTORY_DATA_CLASS_FILE)
+                    && vaultCarriesClass(OPEN_VAULT_SNAPSHOT_COMMAND_CLASS_FILE);
         }
         if (DISCONNECT_MIXIN.equals(mixinClassName)) {
             return !vaultHandlesOffThreadDisconnect();

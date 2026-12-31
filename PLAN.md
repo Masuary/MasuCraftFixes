@@ -2,6 +2,15 @@
 
 ## Completed
 
+### Indexed `/the_vault open_snapshot` lookups and `collectAll` diagnostic (2026-12-31, v1.10.11)
+**Problem:** On live Skyvault `MAIN` (`9,981` manifest entries, `9,978` files / `318.2 MB`), `the_vault`'s `OpenVaultSnapshotCommand` (`permissionLevel = 0`, runnable by any player) called `VaultSnapshots.getAll()` -> `collectAll()` synchronously on `Server thread` for both `open` (every `<player> [Vault]` chat link click) and `list`, causing `27-36s` full server freezes and `+4.3 GB / 15s` heap spikes.
+**Fix:**
+- Added `vault.VaultSnapshotIndex` duck interface (UUID/long/Set/List only, zero `SnapshotReference` leak for Wolds `7227` where `SnapshotReference` is package-private), `vault.VaultSnapshotLookup` (indexed lookup helpers, counters in `/masucraftfixes status`, legacy zero-timestamp fallback via `PlayerVaultHistoryData`, partial-history counting notice, warn-once-per-caller `StackWalker` diagnostic on `collectAll()` when `references.size() >= 100`), `mixin.VaultSnapshotsMixin` (null-guarded non-cancelling HEAD on `collectAll` + `VaultSnapshotIndex` impl using plain `for` loops), and `mixin.OpenVaultSnapshotCommandMixin` (`open` and `list` HEAD cancellable).
+- Gated both mixins in `MasuCraftFixesMixinPlugin` on `VaultSnapshots$SnapshotReference.class`, `PlayerVaultHistoryData.class`, and `OpenVaultSnapshotCommand.class`.
+- Verified `SnapshotReference` appears only in `VaultSnapshotsMixin` (and string literal in plugin); all descriptors verified identical in both Skyvault `7307` and Wolds `7227`.
+- [x] `./gradlew --parallel --max-workers=8 clean build` (JDK 17, 0 warnings, `-Werror`, `19` suites / `77` tests green): `build/libs/masucraftfixes-1.10.11.jar` (`128,206` B, SHA-256 `aa06f48961356fea66cb5b917300a337b564fca01b850af8fc082be80c83945e`).
+- [x] Live QA on isolated `VH-Remastered MAIN` testnet + `4.0.4-qa` client (prior build `096329d2...`, before warn-once-per-caller/null-guard/counting-notice/class-gate polish): booted `Done (6.889s)!`, `mc_logscan` `hard=0 errors=0 warns=0`; `debug.log` confirmed `VaultSnapshotsMixin` composed cleanly alongside `masuvaultrouter` and `vhdataexporter`; `/the_vault open_snapshot list Nalthorik` returned 31 clickable timestamps instantly; `/the_vault open_snapshot open 1798539339 Nalthorik` opened `VaultEndScreen`; `/masucraftfixes status` reported `open=1, list=2, full collectAll scans=0`.
+
 ### Allow vault spectators to keep flight in VaultFlightRule (2026-12-28, v1.10.10)
 **Problem:** `VaultFlightRule` stripped FTB `/fly` / flight from non-op players inside vault dimensions without exempting players in `GameType.SPECTATOR` (needed for cross-server VH3 Spectator Terminal).
 **Fix:**
