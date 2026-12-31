@@ -1,6 +1,8 @@
 package com.masuary.masucraftfixes.command;
 
 import com.masuary.masucraftfixes.MasuCraftFixes;
+import com.masuary.masucraftfixes.buildinggadgets.BuildingGadgetsTemplateTransfer;
+import com.masuary.masucraftfixes.buildinggadgets.BuildingGadgetsTemplateWriter;
 import com.masuary.masucraftfixes.refinedstorage.RefinedStorageStatus;
 import com.masuary.masucraftfixes.spawning.NaturalSpawnerOptimization;
 import com.masuary.masucraftfixes.vault.CrystalCommandSuggestions;
@@ -46,6 +48,7 @@ public class StatusCommand {
         lines.add(VaultSnapshotLookup.statusSummary());
         lines.add("Vault history packets trimmed to network frame limit since start: " + HistoricDataPacketCap.trimmedPacketsSinceStart());
         lines.add(NaturalSpawnerOptimization.statusSummary());
+        lines.addAll(buildingGadgetsLines());
         lines.addAll(refinedStorageLines(source));
         source.sendSuccess(new TextComponent(lines.get(0)).withStyle(ChatFormatting.GOLD), false);
         for (String line : lines.subList(1, lines.size())) {
@@ -67,6 +70,16 @@ public class StatusCommand {
         } catch (IllegalStateException notLoadedYet) {
             return "NOT available: " + notLoadedYet.getMessage();
         }
+    }
+
+    private static List<String> buildingGadgetsLines() {
+        if (!ModList.get().isLoaded("buildinggadgets")) {
+            return List.of("Building Gadgets: not installed, its fixes are off");
+        }
+        return List.of(
+                BuildingGadgetsTemplateWriter.statusSummary(),
+                BuildingGadgetsTemplateTransfer.statusSummary()
+        );
     }
 
     private static List<String> refinedStorageLines(CommandSourceStack source) {

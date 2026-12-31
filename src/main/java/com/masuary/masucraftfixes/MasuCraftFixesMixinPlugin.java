@@ -47,6 +47,14 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
     static final String REFINED_STORAGE_MIXIN_PACKAGE = "com.masuary.masucraftfixes.mixin.refinedstorage.";
     static final String NETWORK_LISTENER_MIXIN = REFINED_STORAGE_MIXIN_PACKAGE + "NetworkListenerMixin";
     static final String CASINOCRAFT_MIXIN_PACKAGE = "com.masuary.masucraftfixes.mixin.casinocraft.";
+    static final String BUILDING_GADGETS_MIXIN_PACKAGE = "com.masuary.masucraftfixes.mixin.buildinggadgets.";
+    static final List<String> BUILDING_GADGETS_REQUIRED_CLASS_FILES = List.of(
+            "com/direwolf20/buildinggadgets/common/tainted/save/TemplateSave.class",
+            "com/direwolf20/buildinggadgets/common/tainted/save/TimedDataSave.class",
+            "com/direwolf20/buildinggadgets/common/tainted/save/TemplateSave$TemplateInfo.class",
+            "com/direwolf20/buildinggadgets/common/network/packets/PacketRequestTemplate.class",
+            "com/direwolf20/buildinggadgets/common/network/packets/SplitPacketUpdateTemplate.class"
+    );
 
     @Override
     public void onLoad(String mixinPackage) {
@@ -89,6 +97,9 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.startsWith(CASINOCRAFT_MIXIN_PACKAGE)) {
             return isModLoaded("casinocraft");
         }
+        if (mixinClassName.startsWith(BUILDING_GADGETS_MIXIN_PACKAGE)) {
+            return buildingGadgetsTargetsPresent();
+        }
         if (mixinClassName.startsWith(REFINED_STORAGE_MIXIN_PACKAGE)) {
             if (!isModLoaded("refinedstorage")) {
                 return false;
@@ -103,6 +114,21 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
     private static boolean isModLoaded(String modId) {
         LoadingModList loadingModList = LoadingModList.get();
         return loadingModList != null && loadingModList.getModFileById(modId) != null;
+    }
+
+    private static boolean buildingGadgetsTargetsPresent() {
+        LoadingModList loadingModList = LoadingModList.get();
+        ModFileInfo buildingGadgetsFile = loadingModList == null ? null : loadingModList.getModFileById("buildinggadgets");
+        if (buildingGadgetsFile == null) {
+            return false;
+        }
+        for (String classFile : BUILDING_GADGETS_REQUIRED_CLASS_FILES) {
+            if (!Files.exists(buildingGadgetsFile.getFile().findResource(classFile))) {
+                LOGGER.warn("Building Gadgets is missing expected class {}; skipping {}", classFile, BUILDING_GADGETS_MIXIN_PACKAGE);
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

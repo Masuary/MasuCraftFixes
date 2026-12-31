@@ -16,7 +16,7 @@ plugins {
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'org.spongepowered.mixin'
 
-version = '1.10.12'
+version = '1.10.13'
 group = 'com.masuary.masucraftfixes'
 archivesBaseName = 'masucraftfixes'
 
@@ -90,6 +90,7 @@ dependencies {
     implementation modDep('ftb_essentials_jar', "curse.maven:ftb-essentials-410811:${ftb_essentials_file}")
     compileOnly modDep('botania_jar', "curse.maven:botania-225643:${botania_file}")
     compileOnly modDep('refined_storage_jar', "curse.maven:refined-storage-243076:${refined_storage_file}")
+    compileOnly modDep('building_gadgets_jar', "curse.maven:building-gadgets-298187:${building_gadgets_file}")
     compileOnly 'net.luckperms:api:5.4'
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'

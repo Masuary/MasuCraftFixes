@@ -131,6 +131,21 @@ class MasuCraftFixesMixinPluginTest {
         assertTrue(Files.isRegularFile(sourceFileOf(MasuCraftFixesMixinPlugin.VAULT_PLAYER_HISTORIC_DATA_MESSAGE_MIXIN)));
     }
 
+    @Test
+    void everyBuildingGadgetsMixinIsRegisteredAndGatedOnBuildingGadgets() throws IOException {
+        List<String> registeredBuildingGadgetsMixins = registeredMixinClassNames(readMixinConfig()).stream()
+                .filter(mixin -> mixin.startsWith(MasuCraftFixesMixinPlugin.BUILDING_GADGETS_MIXIN_PACKAGE))
+                .toList();
+
+        assertEquals(9, registeredBuildingGadgetsMixins.size(), registeredBuildingGadgetsMixins.toString());
+        for (String mixin : registeredBuildingGadgetsMixins) {
+            assertTrue(Files.isRegularFile(sourceFileOf(mixin)), mixin);
+        }
+        try (var sourceFiles = Files.list(sourceFileOf(MasuCraftFixesMixinPlugin.BUILDING_GADGETS_MIXIN_PACKAGE + "X").getParent())) {
+            assertEquals(registeredBuildingGadgetsMixins.size(), sourceFiles.count(), "every Building Gadgets mixin source is registered");
+        }
+    }
+
     private static List<String> registeredMixinClassNames(JsonObject mixinConfig) {
         String mixinPackage = mixinConfig.get("package").getAsString();
         List<String> registeredMixins = new ArrayList<>();
