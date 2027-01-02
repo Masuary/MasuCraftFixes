@@ -27,18 +27,11 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
     private static final String ORECHID_IGNEM_MIXIN = "com.masuary.masucraftfixes.mixin.OrechidIgnemMixin";
     static final String DRIP_SPARK_MIXIN = "com.masuary.masucraftfixes.mixin.DripSparkMixin";
     static final String DRIP_SPARK_CLASS_FILE = "iskallia/vault/gear/drip/DripSpark.class";
-    static final String PLAYER_CHARGE_MESSAGE_MIXIN = "com.masuary.masucraftfixes.mixin.ClientboundPlayerChargeMessageMixin";
-    static final String PLAYER_CHARGE_MESSAGE_CLASS_FILE = "iskallia/vault/network/message/ClientboundPlayerChargeMessage.class";
-    static final String SHELL_QUILLS_MESSAGE_MIXIN = "com.masuary.masucraftfixes.mixin.ShellQuillsMessageMixin";
-    static final String SHELL_QUILLS_MESSAGE_CLASS_FILE = "iskallia/vault/network/message/ShellQuillsMessage.class";
     static final String VAULT_SNAPSHOTS_MIXIN = "com.masuary.masucraftfixes.mixin.VaultSnapshotsMixin";
     static final String OPEN_VAULT_SNAPSHOT_COMMAND_MIXIN = "com.masuary.masucraftfixes.mixin.OpenVaultSnapshotCommandMixin";
     static final String VAULT_SNAPSHOT_REFERENCE_CLASS_FILE = "iskallia/vault/world/data/VaultSnapshots$SnapshotReference.class";
     static final String PLAYER_VAULT_HISTORY_DATA_CLASS_FILE = "iskallia/vault/world/data/PlayerVaultHistoryData.class";
     static final String OPEN_VAULT_SNAPSHOT_COMMAND_CLASS_FILE = "iskallia/vault/command/OpenVaultSnapshotCommand.class";
-    static final String VAULT_PLAYER_HISTORIC_DATA_MESSAGE_MIXIN = "com.masuary.masucraftfixes.mixin.VaultPlayerHistoricDataMessageMixin";
-    static final String VAULT_PLAYER_HISTORIC_DATA_MESSAGE_CLASS_FILE = "iskallia/vault/network/message/VaultPlayerHistoricDataMessage$S2C.class";
-    static final String VAULT_PLAYER_HISTORIC_DATA_CAREER_CLASS_FILE = "iskallia/vault/network/message/VaultPlayerHistoricDataMessage$Career.class";
     static final String DISCONNECT_MIXIN = "com.masuary.masucraftfixes.mixin.ServerGamePacketListenerImplMixin";
     static final String VAULT_SERVER_PLAY_NET_HANDLER_MIXIN = "iskallia/vault/mixin/MixinServerPlayNetHandler.class";
     static final String VAULT_DISCONNECT_REDIRECT_METHOD = "finishDisconnectWithoutWaitingOnTheMainThread";
@@ -49,7 +42,6 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
     static final String CASINOCRAFT_MIXIN_PACKAGE = "com.masuary.masucraftfixes.mixin.casinocraft.";
     static final String BUILDING_GADGETS_MIXIN_PACKAGE = "com.masuary.masucraftfixes.mixin.buildinggadgets.";
     static final List<String> BUILDING_GADGETS_REQUIRED_CLASS_FILES = List.of(
-            "com/direwolf20/buildinggadgets/common/tainted/save/TemplateSave.class",
             "com/direwolf20/buildinggadgets/common/tainted/save/TimedDataSave.class",
             "com/direwolf20/buildinggadgets/common/tainted/save/TemplateSave$TemplateInfo.class",
             "com/direwolf20/buildinggadgets/common/network/packets/PacketRequestTemplate.class",
@@ -73,20 +65,10 @@ public class MasuCraftFixesMixinPlugin implements IMixinConfigPlugin {
         if (DRIP_SPARK_MIXIN.equals(mixinClassName)) {
             return vaultCarriesClass(DRIP_SPARK_CLASS_FILE);
         }
-        if (PLAYER_CHARGE_MESSAGE_MIXIN.equals(mixinClassName)) {
-            return vaultCarriesClass(PLAYER_CHARGE_MESSAGE_CLASS_FILE);
-        }
-        if (SHELL_QUILLS_MESSAGE_MIXIN.equals(mixinClassName)) {
-            return vaultCarriesClass(SHELL_QUILLS_MESSAGE_CLASS_FILE);
-        }
         if (VAULT_SNAPSHOTS_MIXIN.equals(mixinClassName) || OPEN_VAULT_SNAPSHOT_COMMAND_MIXIN.equals(mixinClassName)) {
             return vaultCarriesClass(VAULT_SNAPSHOT_REFERENCE_CLASS_FILE)
                     && vaultCarriesClass(PLAYER_VAULT_HISTORY_DATA_CLASS_FILE)
                     && vaultCarriesClass(OPEN_VAULT_SNAPSHOT_COMMAND_CLASS_FILE);
-        }
-        if (VAULT_PLAYER_HISTORIC_DATA_MESSAGE_MIXIN.equals(mixinClassName)) {
-            return vaultCarriesClass(VAULT_PLAYER_HISTORIC_DATA_MESSAGE_CLASS_FILE)
-                    && vaultCarriesClass(VAULT_PLAYER_HISTORIC_DATA_CAREER_CLASS_FILE);
         }
         if (DISCONNECT_MIXIN.equals(mixinClassName)) {
             return !vaultHandlesOffThreadDisconnect();

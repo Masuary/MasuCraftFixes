@@ -2,15 +2,11 @@ package com.masuary.masucraftfixes.command;
 
 import com.masuary.masucraftfixes.MasuCraftFixes;
 import com.masuary.masucraftfixes.buildinggadgets.BuildingGadgetsTemplateTransfer;
-import com.masuary.masucraftfixes.buildinggadgets.BuildingGadgetsTemplateWriter;
 import com.masuary.masucraftfixes.health.NonFiniteHealthGuard;
 import com.masuary.masucraftfixes.refinedstorage.RefinedStorageStatus;
 import com.masuary.masucraftfixes.spawning.NaturalSpawnerOptimization;
 import com.masuary.masucraftfixes.vault.CrystalCommandSuggestions;
 import com.masuary.masucraftfixes.vault.DeadVaultRescue;
-import com.masuary.masucraftfixes.vault.FinishedVaultCleanup;
-import com.masuary.masucraftfixes.vault.HistoricDataPacketCap;
-import com.masuary.masucraftfixes.vault.RoomShareGuard;
 import com.masuary.masucraftfixes.vault.VaultSnapshotLookup;
 import com.mojang.brigadier.context.CommandContext;
 import net.luckperms.api.LuckPermsProvider;
@@ -44,11 +40,8 @@ public class StatusCommand {
         lines.add("LuckPerms: " + luckPermsState() + " (player limit bypass and command block edit nodes)");
         lines.add("Crystal addRoom pool suggestions: " + (CrystalCommandSuggestions.isAvailable() ? "on" : "OFF, see the startup log"));
         lines.add("Players rescued from dead vault worlds since start: " + DeadVaultRescue.rescuedSinceStart());
-        lines.add("Leaked finished vault worlds released since start: " + FinishedVaultCleanup.zombieVaultsCleanedSinceStart());
-        lines.add("Room share events skipped for exited players since start: " + RoomShareGuard.skippedMissingListenersSinceStart());
         lines.add(NonFiniteHealthGuard.statusSummary());
         lines.add(VaultSnapshotLookup.statusSummary());
-        lines.add("Vault history packets trimmed to network frame limit since start: " + HistoricDataPacketCap.trimmedPacketsSinceStart());
         lines.add(NaturalSpawnerOptimization.statusSummary());
         lines.addAll(buildingGadgetsLines());
         lines.addAll(refinedStorageLines(source));
@@ -78,10 +71,7 @@ public class StatusCommand {
         if (!ModList.get().isLoaded("buildinggadgets")) {
             return List.of("Building Gadgets: not installed, its fixes are off");
         }
-        return List.of(
-                BuildingGadgetsTemplateWriter.statusSummary(),
-                BuildingGadgetsTemplateTransfer.statusSummary()
-        );
+        return List.of(BuildingGadgetsTemplateTransfer.statusSummary());
     }
 
     private static List<String> refinedStorageLines(CommandSourceStack source) {

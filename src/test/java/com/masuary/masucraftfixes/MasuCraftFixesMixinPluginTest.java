@@ -53,16 +53,6 @@ class MasuCraftFixesMixinPluginTest {
     }
 
     @Test
-    void clientboundPacketGuardGatesNameRegisteredMixins() throws IOException {
-        List<String> registeredMixins = registeredMixinClassNames(readMixinConfig());
-
-        assertTrue(registeredMixins.contains(MasuCraftFixesMixinPlugin.PLAYER_CHARGE_MESSAGE_MIXIN), registeredMixins.toString());
-        assertTrue(Files.isRegularFile(sourceFileOf(MasuCraftFixesMixinPlugin.PLAYER_CHARGE_MESSAGE_MIXIN)));
-        assertTrue(registeredMixins.contains(MasuCraftFixesMixinPlugin.SHELL_QUILLS_MESSAGE_MIXIN), registeredMixins.toString());
-        assertTrue(Files.isRegularFile(sourceFileOf(MasuCraftFixesMixinPlugin.SHELL_QUILLS_MESSAGE_MIXIN)));
-    }
-
-    @Test
     void everyCasinoCraftMixinIsRegisteredAndGatedOnCasinoCraft() throws IOException {
         List<String> registeredCasinoCraftMixins = registeredMixinClassNames(readMixinConfig()).stream()
                 .filter(mixin -> mixin.startsWith(MasuCraftFixesMixinPlugin.CASINOCRAFT_MIXIN_PACKAGE))
@@ -75,15 +65,6 @@ class MasuCraftFixesMixinPluginTest {
         try (var sourceFiles = Files.list(sourceFileOf(MasuCraftFixesMixinPlugin.CASINOCRAFT_MIXIN_PACKAGE + "X").getParent())) {
             assertEquals(registeredCasinoCraftMixins.size(), sourceFiles.count(), "every CasinoCraft mixin source is registered");
         }
-    }
-
-    @Test
-    void serverVaultsMixinIsRegisteredAndSourceExists() throws IOException {
-        List<String> registeredMixins = registeredMixinClassNames(readMixinConfig());
-        String serverVaultsMixin = "com.masuary.masucraftfixes.mixin.ServerVaultsMixin";
-
-        assertTrue(registeredMixins.contains(serverVaultsMixin), registeredMixins.toString());
-        assertTrue(Files.isRegularFile(sourceFileOf(serverVaultsMixin)));
     }
 
     @Test
@@ -105,15 +86,6 @@ class MasuCraftFixesMixinPluginTest {
     }
 
     @Test
-    void statCollectorMixinIsRegisteredAndSourceExists() throws IOException {
-        List<String> registeredMixins = registeredMixinClassNames(readMixinConfig());
-        String statCollectorMixin = "com.masuary.masucraftfixes.mixin.StatCollectorMixin";
-
-        assertTrue(registeredMixins.contains(statCollectorMixin), registeredMixins.toString());
-        assertTrue(Files.isRegularFile(sourceFileOf(statCollectorMixin)));
-    }
-
-    @Test
     void vaultSnapshotMixinsAreRegisteredAndSourcesExist() throws IOException {
         List<String> registeredMixins = registeredMixinClassNames(readMixinConfig());
 
@@ -124,20 +96,12 @@ class MasuCraftFixesMixinPluginTest {
     }
 
     @Test
-    void vaultPlayerHistoricDataMessageMixinIsRegisteredAndSourceExists() throws IOException {
-        List<String> registeredMixins = registeredMixinClassNames(readMixinConfig());
-
-        assertTrue(registeredMixins.contains(MasuCraftFixesMixinPlugin.VAULT_PLAYER_HISTORIC_DATA_MESSAGE_MIXIN), registeredMixins.toString());
-        assertTrue(Files.isRegularFile(sourceFileOf(MasuCraftFixesMixinPlugin.VAULT_PLAYER_HISTORIC_DATA_MESSAGE_MIXIN)));
-    }
-
-    @Test
     void everyBuildingGadgetsMixinIsRegisteredAndGatedOnBuildingGadgets() throws IOException {
         List<String> registeredBuildingGadgetsMixins = registeredMixinClassNames(readMixinConfig()).stream()
                 .filter(mixin -> mixin.startsWith(MasuCraftFixesMixinPlugin.BUILDING_GADGETS_MIXIN_PACKAGE))
                 .toList();
 
-        assertEquals(9, registeredBuildingGadgetsMixins.size(), registeredBuildingGadgetsMixins.toString());
+        assertEquals(4, registeredBuildingGadgetsMixins.size(), registeredBuildingGadgetsMixins.toString());
         for (String mixin : registeredBuildingGadgetsMixins) {
             assertTrue(Files.isRegularFile(sourceFileOf(mixin)), mixin);
         }

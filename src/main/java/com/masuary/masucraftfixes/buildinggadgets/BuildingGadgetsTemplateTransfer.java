@@ -14,6 +14,8 @@ import com.masuary.masucraftfixes.mixin.buildinggadgets.TimedDataSaveAccessor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import javax.annotation.Nullable;
 import java.io.ByteArrayOutputStream;
@@ -112,6 +114,13 @@ public final class BuildingGadgetsTemplateTransfer {
 
     public static void clearOnServerStop() {
         COORDINATOR.clear();
+    }
+
+    public static final class ServerStopListener {
+        @SubscribeEvent
+        public void onServerStopped(ServerStoppedEvent event) {
+            clearOnServerStop();
+        }
     }
 
     public static String statusSummary() {

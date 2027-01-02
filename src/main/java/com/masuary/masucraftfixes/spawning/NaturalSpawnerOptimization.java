@@ -13,14 +13,13 @@ import net.minecraftforge.fml.ModList;
 import java.util.concurrent.atomic.LongAdder;
 
 /**
- * Skips redundant NaturalSpawner work on empty skyblock chunks and empty Overworld section bands,
- * and checks cheap block placement before expensive biome/structure lookups.
+ * Skips redundant NaturalSpawner work on empty Overworld section bands and checks cheap block
+ * placement before expensive biome/structure lookups. Empty-chunk skipping is owned by VH Accelerator.
  */
 public final class NaturalSpawnerOptimization {
 
     private static final boolean ALEXS_MOBS_LOADED = detectAlexsMobs();
 
-    private static final LongAdder SKIPPED_EMPTY_CHUNKS = new LongAdder();
     private static final LongAdder SKIPPED_EMPTY_AIR_BANDS = new LongAdder();
     private static final LongAdder SKIPPED_BIOME_LOOKUPS = new LongAdder();
 
@@ -30,15 +29,6 @@ public final class NaturalSpawnerOptimization {
     private static boolean detectAlexsMobs() {
         ModList modList = ModList.get();
         return modList != null && modList.isLoaded("alexsmobs");
-    }
-
-    public static boolean isChunkEmpty(ChunkAccess chunk) {
-        for (LevelChunkSection section : chunk.getSections()) {
-            if (section != null && !section.hasOnlyAir()) {
-                return false;
-            }
-        }
-        return true;
     }
 
     static boolean shouldSkipOverworldAirBand(boolean isOverworld, boolean isCreature, boolean alexsMobsLoaded) {
@@ -103,20 +93,12 @@ public final class NaturalSpawnerOptimization {
         return section == null || section.hasOnlyAir();
     }
 
-    public static void recordSkippedEmptyChunk() {
-        SKIPPED_EMPTY_CHUNKS.increment();
-    }
-
     public static void recordSkippedEmptyAirBand() {
         SKIPPED_EMPTY_AIR_BANDS.increment();
     }
 
     public static void recordSkippedBiomeLookup() {
         SKIPPED_BIOME_LOOKUPS.increment();
-    }
-
-    public static long skippedEmptyChunksSinceStart() {
-        return SKIPPED_EMPTY_CHUNKS.sum();
     }
 
     public static long skippedEmptyAirBandsSinceStart() {
@@ -128,14 +110,12 @@ public final class NaturalSpawnerOptimization {
     }
 
     static void resetCountersForTests() {
-        SKIPPED_EMPTY_CHUNKS.reset();
         SKIPPED_EMPTY_AIR_BANDS.reset();
         SKIPPED_BIOME_LOOKUPS.reset();
     }
 
     public static String statusSummary() {
-        return "NaturalSpawner skips since start: emptyChunks=" + skippedEmptyChunksSinceStart()
-                + ", emptyOverworldAirBands=" + skippedEmptyAirBandsSinceStart()
+        return "NaturalSpawner skips since start: emptyOverworldAirBands=" + skippedEmptyAirBandsSinceStart()
                 + ", preBiomePlacement=" + skippedBiomeLookupsSinceStart();
     }
 }

@@ -1,6 +1,6 @@
 package com.masuary.masucraftfixes;
 
-import com.masuary.masucraftfixes.buildinggadgets.BuildingGadgetsTemplateWriter;
+import com.masuary.masucraftfixes.buildinggadgets.BuildingGadgetsTemplateTransfer;
 import com.masuary.masucraftfixes.command.StatusCommand;
 import com.masuary.masucraftfixes.flight.VaultFlightRule;
 import com.masuary.masucraftfixes.health.NonFiniteHealthGuard;
@@ -30,7 +30,7 @@ public class MasuCraftFixes {
             MinecraftForge.EVENT_BUS.register(new RefinedStorageReconnects.ServerStopListener());
         }
         if (ModList.get().isLoaded("buildinggadgets")) {
-            MinecraftForge.EVENT_BUS.register(new BuildingGadgetsTemplateWriter.ServerStopListener());
+            MinecraftForge.EVENT_BUS.register(new BuildingGadgetsTemplateTransfer.ServerStopListener());
         }
     }
 }

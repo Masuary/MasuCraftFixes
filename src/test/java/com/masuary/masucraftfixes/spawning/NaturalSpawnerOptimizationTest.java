@@ -50,19 +50,16 @@ class NaturalSpawnerOptimizationTest {
     }
 
     @Test
-    void countersAndStatusSummaryTrackAllThreeSkipPaths() {
-        NaturalSpawnerOptimization.recordSkippedEmptyChunk();
-        NaturalSpawnerOptimization.recordSkippedEmptyChunk();
+    void countersAndStatusSummaryTrackBothSkipPaths() {
         NaturalSpawnerOptimization.recordSkippedEmptyAirBand();
         NaturalSpawnerOptimization.recordSkippedBiomeLookup();
         NaturalSpawnerOptimization.recordSkippedBiomeLookup();
         NaturalSpawnerOptimization.recordSkippedBiomeLookup();
 
-        assertEquals(2L, NaturalSpawnerOptimization.skippedEmptyChunksSinceStart());
         assertEquals(1L, NaturalSpawnerOptimization.skippedEmptyAirBandsSinceStart());
         assertEquals(3L, NaturalSpawnerOptimization.skippedBiomeLookupsSinceStart());
         assertEquals(
-                "NaturalSpawner skips since start: emptyChunks=2, emptyOverworldAirBands=1, preBiomePlacement=3",
+                "NaturalSpawner skips since start: emptyOverworldAirBands=1, preBiomePlacement=3",
                 NaturalSpawnerOptimization.statusSummary());
     }
 }
