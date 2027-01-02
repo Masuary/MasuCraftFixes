@@ -3,6 +3,7 @@ package com.masuary.masucraftfixes;
 import com.masuary.masucraftfixes.buildinggadgets.BuildingGadgetsTemplateWriter;
 import com.masuary.masucraftfixes.command.StatusCommand;
 import com.masuary.masucraftfixes.flight.VaultFlightRule;
+import com.masuary.masucraftfixes.health.NonFiniteHealthGuard;
 import com.masuary.masucraftfixes.recipes.KnownBrokenPackRecipes;
 import com.masuary.masucraftfixes.recipes.KnownBrokenRecipeLogFilter;
 import com.masuary.masucraftfixes.refinedstorage.RefinedStorageReconnects;
@@ -22,6 +23,7 @@ public class MasuCraftFixes {
     public MasuCraftFixes() {
         KnownBrokenRecipeLogFilter.install(KnownBrokenPackRecipes.bundled());
         MinecraftForge.EVENT_BUS.register(new VaultFlightRule());
+        MinecraftForge.EVENT_BUS.register(new NonFiniteHealthGuard());
         MinecraftForge.EVENT_BUS.register(new DeadVaultRescue());
         MinecraftForge.EVENT_BUS.register(new StatusCommand());
         if (ModList.get().isLoaded("refinedstorage")) {

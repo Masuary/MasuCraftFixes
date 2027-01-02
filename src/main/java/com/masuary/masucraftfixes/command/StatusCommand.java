@@ -3,6 +3,7 @@ package com.masuary.masucraftfixes.command;
 import com.masuary.masucraftfixes.MasuCraftFixes;
 import com.masuary.masucraftfixes.buildinggadgets.BuildingGadgetsTemplateTransfer;
 import com.masuary.masucraftfixes.buildinggadgets.BuildingGadgetsTemplateWriter;
+import com.masuary.masucraftfixes.health.NonFiniteHealthGuard;
 import com.masuary.masucraftfixes.refinedstorage.RefinedStorageStatus;
 import com.masuary.masucraftfixes.spawning.NaturalSpawnerOptimization;
 import com.masuary.masucraftfixes.vault.CrystalCommandSuggestions;
@@ -45,6 +46,7 @@ public class StatusCommand {
         lines.add("Players rescued from dead vault worlds since start: " + DeadVaultRescue.rescuedSinceStart());
         lines.add("Leaked finished vault worlds released since start: " + FinishedVaultCleanup.zombieVaultsCleanedSinceStart());
         lines.add("Room share events skipped for exited players since start: " + RoomShareGuard.skippedMissingListenersSinceStart());
+        lines.add(NonFiniteHealthGuard.statusSummary());
         lines.add(VaultSnapshotLookup.statusSummary());
         lines.add("Vault history packets trimmed to network frame limit since start: " + HistoricDataPacketCap.trimmedPacketsSinceStart());
         lines.add(NaturalSpawnerOptimization.statusSummary());
